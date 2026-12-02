@@ -1,29 +1,179 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rupiah Relay — Status</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem}code{background:#f0f0f0;padding:2px 4px;border-radius:4px}</style>
+<title>Rupiah Relay — USDT in, rupiah out</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#131f33; --panel2:#0f1a2c; --line:#22344f;
+  --green:#35d07f; --green-dim:#1f9d5c; --gold:#facc15;
+  --text:#f2f5f7; --muted:#9aa7b8; --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;
+  background-image:radial-gradient(900px 420px at 18% -10%,rgba(53,208,127,.14),transparent 60%),
+                   radial-gradient(700px 380px at 95% 0%,rgba(250,204,21,.07),transparent 60%);}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 28px 16px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--green);color:#06281a;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;letter-spacing:-.5px}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}
+.brand small{display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+.badges{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.live{color:#06281a;background:var(--green);border-color:var(--green)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;padding:22px 0 18px}
+h1{font-size:44px;line-height:1.04;letter-spacing:-1px}
+h1 .g{color:var(--green)}
+.lede{color:var(--muted);font-size:16.5px;line-height:1.5;margin-top:10px;max-width:520px}
+.quote{margin-top:16px;background:linear-gradient(135deg,#12233d,#0f1a2c);border:1px solid var(--line);
+  border-radius:16px;padding:16px 20px}
+.quote .row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.quote .amt{font-size:40px;font-weight:800;letter-spacing:-1px}
+.quote .amt .gold{color:var(--gold)}
+.quote .arrow{font-size:30px;color:var(--green);font-weight:700}
+.quote .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+.quote .sub b{color:var(--text)}
+
+/* proof card */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1b2a44;font-size:14.5px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-family:var(--mono);font-size:13.5px;text-align:right}
+.ok{display:inline-block;background:rgba(53,208,127,.16);color:var(--green);font-weight:700;
+  font-size:12px;padding:3px 9px;border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .n{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.stat .n.gold{color:var(--gold)}
+.stat .n.green{color:var(--green)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* flow */
+.flow{padding:6px 0 4px}
+.flow h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:14px}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:var(--line)}
+.dot{position:absolute;top:17px;left:10%;width:14px;height:14px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 0 4px rgba(250,204,21,.25),0 0 18px rgba(250,204,21,.8);
+  animation:travel 4.5s linear infinite}
+@keyframes travel{0%{left:10%;opacity:0}8%{opacity:1}88%{opacity:1}100%{left:calc(90% - 14px);opacity:0}}
+.node{position:relative;text-align:center;z-index:1}
+.node .ball{width:46px;height:46px;margin:0 auto;border-radius:50%;background:var(--panel);
+  border:2px solid var(--green);display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:800;color:var(--green)}
+.node.hot .ball{background:var(--green);color:#06281a}
+.node .t{font-weight:700;font-size:14.5px;margin-top:8px}
+.node .d{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* steps */
+.steps{margin-top:16px}
+.steps h2{font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;
+  font-size:13px;display:flex;gap:8px;align-items:center}
+.chip .n{width:20px;height:20px;border-radius:50%;background:rgba(53,208,127,.18);color:var(--green);
+  display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800}
+.chip .h{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* footer */
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:16px;
+  flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.foot .note{margin-left:auto}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  h1{font-size:34px}
+  .quote .amt{font-size:32px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .foot .note{margin-left:0}
+}
+</style>
 </head>
 <body>
-<h1>Rupiah Relay</h1>
-<p>Agent pembayaran freelancer: USD₮ → IDRX di Celo mainnet (Agents Open for Business).</p>
-<h2>Kontrak &amp; identitas</h2>
-<ul>
-  <li>Relay: <code id="relay">belum deploy</code></li>
-  <li>Agent wallet: <code>0xa9cB01C54930511202fd75734bcdDe8FbE9B2453</code></li>
-  <li>ERC-8004: <code id="e8004">belum registrasi</code></li>
-</ul>
-<h2>Transaksi terakhir</h2>
-<p id="txs">Belum ada transaksi — status.json ditulis agent saat konversi pertama jalan.</p>
-<p><a href="https://celoscan.io/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">Lihat wallet agent di Celoscan</a></p>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">RR</div>
+    <div class="brand">Rupiah Relay<small>USDT &rarr; IDRX &middot; paying Indonesian freelancers in rupiah</small></div>
+    <div class="badges">
+      <span class="pill live">&#9679; LIVE PROOF &mdash; CELO SEPOLIA</span>
+      <span class="pill">Celo Agents Open for Business</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>USDT in.<br><span class="g">Rupiah out.</span></h1>
+      <p class="lede">An agent that takes a client&rsquo;s USDT, swaps it to IDRX on Textile FX,
+        and pays the freelancer &mdash; keeping a 0.5% fee to fund its own gas.</p>
+      <div class="quote">
+        <div class="row"><span class="amt">10 USDT</span><span class="arrow">&rarr;</span><span class="amt"><span class="gold">184,169 IDR</span></span></div>
+        <div class="sub">Live Textile FX quote, 2 Dec 2026 &middot; <b>1 Landoo shirt = Rp&nbsp;150,000 &asymp; $8.14 USDT</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Proof &mdash; the full loop, on-chain</h2>
+      <div class="kv"><span class="k">Relay contract</span><span class="v"><a id="relay" href="https://celo-sepolia.blockscout.com/address/0x7eF98a8914B6b9771B3746065a94c54F29D46610">0x7eF98a&hellip;6610</a></span></div>
+      <div class="kv"><span class="k">Featured payout</span><span class="v"><a href="https://celo-sepolia.blockscout.com/tx/0x19349ae0a7a300e487685824afbf5857ddc1218cc04e81dcc7d8a225c1711fab">swapAndPay &middot; block 42,209,038</a> <span class="ok">Success</span></span></div>
+      <div class="kv"><span class="k">Agent wallet</span><span class="v"><a href="https://celo-sepolia.blockscout.com/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">0xa9cB01&hellip;2453</a></span></div>
+      <div class="kv"><span class="k">ERC-8004</span><span class="v" id="e8004">not yet registered</span></div>
+      <div class="stats">
+        <div class="stat"><div class="n">10 USDT</div><div class="l">in (mock USDT)</div></div>
+        <div class="stat"><div class="n gold">18.28M</div><div class="l">atomic IDRX out</div></div>
+        <div class="stat"><div class="n">0.5%</div><div class="l">fee funds gas</div></div>
+        <div class="stat"><div class="n green">10 / 10</div><div class="l">checks pass</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow">
+    <h2>How the money moves</h2>
+    <div class="track">
+      <div class="dot"></div>
+      <div class="node"><div class="ball">$</div><div class="t">Client</div><div class="d">pays USDT</div></div>
+      <div class="node hot"><div class="ball">R</div><div class="t">Relay</div><div class="d">escrow + EIP-1271</div></div>
+      <div class="node"><div class="ball">T</div><div class="t">Textile</div><div class="d">reactor &middot; USDT&rarr;IDRX</div></div>
+      <div class="node"><div class="ball">Rp</div><div class="t">IDRX</div><div class="d">rupiah stablecoin</div></div>
+      <div class="node hot"><div class="ball">&#10003;</div><div class="t">Freelancer</div><div class="d">gets paid</div></div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>Five transactions &mdash; one loop (Celo Sepolia, 24 Nov 2026)</h2>
+    <div class="chips" id="txs">
+      <span class="chip"><span class="n">1</span>approve relay USDT <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0xc040810979aa7c58575be12126f9dbfdf9d04e457b236851d723180e145376ff">0xc040&hellip;76ff</a></span></span>
+      <span class="chip"><span class="n">2</span>deposit 10 mock USDT <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0xaf1a250e54da99721cf932997a19dbee5adefc8ad30cc01d214100ba5c5c6911">0xaf1a&hellip;c6911</a></span></span>
+      <span class="chip"><span class="n">3</span>approveReactor <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0x5f69e012780a8d935d22e2e2281a3c4e0a56f832fcb4c316a10248fb2f60e838">0x5f69&hellip;e838</a></span></span>
+      <span class="chip"><span class="n">4</span>swapAndPay payout <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0x19349ae0a7a300e487685824afbf5857ddc1218cc04e81dcc7d8a225c1711fab">0x1934&hellip;1fab</a></span></span>
+      <span class="chip"><span class="n">5</span>withdrawFees <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0x78ec3fd7495d4e3561938fb06ba059e1bed747d98fbf64a672b3836cec1a8b82">0x78ec&hellip;a8b82</a></span></span>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <a href="https://github.com/Ipan8/rupiah-relay">github.com/Ipan8/rupiah-relay</a>
+    <a href="https://github.com/Ipan8/rupiah-relay/blob/main/agent/sepolia-proof.json">sepolia-proof.json</a>
+    <span>Attribution tag <span class="mono">celo_e8a3571fc9bd</span> on every tx</span>
+    <span class="note">DRAFT &mdash; Sepolia proof live &middot; mainnet pending funding &middot; ERC-8004 not yet registered</span>
+  </footer>
+
+</div>
 <script>
-// TODO (2-3 Des): fetch status.json (ditulis agent/src/index.js) dan render tx terakhir.
+// Refresh from status.json (same Sepolia data the page already shows hardcoded).
 fetch("status.json").then(r => r.json()).then(s => {
-  document.getElementById("relay").textContent = s.relay || "belum deploy";
-  document.getElementById("e8004").textContent = s.erc8004 || "belum registrasi";
-  document.getElementById("txs").textContent = (s.txs || []).map(t => t.hash).join("\n") || "Belum ada transaksi.";
+  if (s.relay) document.getElementById("relay").textContent = s.relay.slice(0, 8) + "…" + s.relay.slice(-4);
+  if (s.erc8004) document.getElementById("e8004").textContent = s.erc8004;
 }).catch(() => {});
 </script>
 </body>
