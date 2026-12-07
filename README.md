@@ -8,10 +8,11 @@ dan membayar freelancer Indonesia — dengan fee 0,5% yang membiayai gas agent i
 
 ## Live demo
 
-**Demo (halaman status): https://rupiah-relay-ipan12.vercel.app** — alamat relay Celo Sepolia
-(`0x7eF98a8914B6b9771B3746065a94c54F29D46610`) + 5 tx bukti konversi 24 Nov 2026:
-deposit 10 mock USDT → penerima 18.286.112 atomic IDRX, fee 91.890 (0,5%), EIP-1271 valid.
-Bukti lengkap: [`agent/sepolia-proof.json`](agent/sepolia-proof.json) (+ [`agent/status-sepolia.json`](agent/status-sepolia.json)).
+**Demo (halaman status): https://rupiah-relay-ipan12.vercel.app** — relay mainnet
+[`0xc7685766481F7b3F608934f6f807A981Feb583C4`](https://celoscan.io/address/0xc7685766481F7b3F608934f6f807A981Feb583C4) + konversi #1 live 7 Des 2026:
+deposit 8.25 USDT → swapAndPay [`0x925fc08f…25c5`](https://celoscan.io/tx/0x925fc08f8e4b252735bdd4248add2b90092fb38196ce8c482705dc7a1a9325c5) → Landoo Tie-Dye terima **15.248.097 atomic IDRX (Rp 152.480,97)**, fee 76.623 (0,5%).
+Bukti lengkap: [`verify-2026-12-07/qc-round-1/verify-result.json`](verify-2026-12-07/qc-round-1/verify-result.json) (QC 31/31 pass).
+Sepolia proof (24 Nov 2026): [`agent/sepolia-proof.json`](agent/sepolia-proof.json).
 
 ## Kenapa konsep ini
 
@@ -30,16 +31,17 @@ Bukti lengkap: [`agent/sepolia-proof.json`](agent/sepolia-proof.json) (+ [`agent
 - **Syarat track-nya konkret dan tercapai:** ≥1 konversi Textile FX ber-tag di mainnet
   dalam koridor resmi + pembayaran IDRX sampai ke penerima di luar tim + identitas ERC-8004.
 
-## Status build (21 Nov 2026 — contract v2 + agent v1 ✅)
+## Status build (7 Des 2026 — mainnet LIVE ✅)
 
 | Bagian | Status |
 |---|---|
-| `RupiahRelay.sol` v2 | ✅ `forge build` bersih, `forge test` **29/29 pass** (mock reactor + MockPermit2). Fee 0,5% tepat, payout, semua revert, EIP-1271 valid/invalid, pause, refund, rescue. |
-| Agent viem v1 (`agent/src/index.js`) | ✅ `npm install` + `node --check` OK. Poll Deposit → preview → firm RFQ → swapAndPay → status.json. |
-| Textile RFQ live | ✅ Preview live 21 Nov: **10 USDT → 18.378.002 atomic IDRX (183.780 IDR)**, fee ~2 bps, depth ~54.636 USDT. Agent preview-only run mengulang angka yang sama persis. |
-| ERC-8004 prep | ✅ Signatures exact dari repo publik `erc-8004/erc-8004-contracts` @ `b9e466c2` (ABI lengkap di `research/`). `agent-registration.json` + draft `agent/src/register-8004.js` siap — registrasi sendiri HANYA setelah wallet didanai. |
+| `RupiahRelay.sol` v2 | ✅ `forge build` bersih, `forge test` **29/29 pass**. 7 Des: `approveReactor` diperbaiki — reactor mainnet narik USD₮ via **direct ERC20 transferFrom** (bukan Permit2 saja); v1 gagal `TRANSFER_FROM_FAILED`, v2 sukses. |
+| Agent viem v1 (`agent/src/index.js`) | ✅ `npm install` + `node --check` OK. Poll Deposit → preview → firm RFQ → swapAndPay → status.json. 7 Des: gas eksplisit 250 gwei / 1 gwei priority + nonce `pending`; `ensureAllowance` cek Permit2 DAN direct USDT allowance. |
+| Textile RFQ live | ✅ Konversi #1 mainnet 7 Des 2026: **8.25 USDT → 15.324.720 atomic IDRX (Rp 153.247,20)**, fee 76.623, penerima terima Rp 152.480,97. |
+| ERC-8004 | ✅ **Terdaftar 3 Des 2026 — agentId 10226**, tx [`0xfc3632ab…bbbd89`](https://celoscan.io/tx/0xfc3632ab38aa726053ae94122a26c8bee31947b5329fc504bace30dfdcbbbd89), block 84395534. `ownerOf(10226)` + `getAgentWallet(10226)` = wallet agent. |
 | Attribution tag | ✅ Tag Loops resmi: **`celo_e8a3571fc9bd`** (enrolment 21 Nov 2026, akun GitHub Ipan8). Agent pakai tag ini via `ATTRIBUTION_TAG` di `.env` (lihat `.env.example`); fallback `codeFromRepo` hanya kalau env kosong. |
-| Deploy / funding / registrasi | ⏳ Menunggu Ivan: repo GitHub, registrasi Loops, dana 5 CELO + 25 USD₮, nama + wallet penerima. |
+| Deploy mainnet | ✅ Relay v2 [`0xc7685766481F7b3F608934f6f807A981Feb583C4`](https://celoscan.io/address/0xc7685766481F7b3F608934f6f807A981Feb583C4), deploy tx [`0xaea3998d…7207253`](https://celoscan.io/tx/0xaea3998d6598fdce638653833ae89486d59bd2161d0c08c91d5c2f2c72d07253), block 84.712.664. |
+| Konversi #1 | ✅ 7 Des 2026 — lihat [Live demo](#live-demo). QC 31/31 pass (`verify-2026-12-07/qc-round-1/verify-result.json`). |
 
 ## Desain singkat
 
@@ -49,7 +51,9 @@ Klien --USD₮--> [RupiahRelay.sol] --(agent: preview + firm RFQ, taker = relay)
   Fee 0,5% tercatat di feesAccrued -> withdrawFees (fee-only) -> wallet agent
   TakerControl EIP-712 ditandatangani agent EOA -> Textile verifikasi on-chain
   via relay.isValidSignature (EIP-1271, didelegasikan ke owner)
-  Reactor narik USD₮ via Permit2 (approveReactor) — bukan transfer langsung
+  Reactor narik USD₮ via direct ERC20 transferFrom (mainnet) — approveReactor
+  setujuinya langsung ke reactor, plus Permit2 allowance untuk reactor yang pakai jalur itu
+  (bukti 7 Des 2026: v1 yang cuma Permit2 gagal TRANSFER_FROM_FAILED)
   Semua tx agent ditempeli attribution tag ERC-8021 (@celo/attribution-tags)
   Agent terdaftar di ERC-8004 (wajib semua track)
 ```

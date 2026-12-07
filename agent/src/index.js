@@ -37,7 +37,7 @@
  * only (no firm request, no tx). Without RELAY_ADDRESS it runs a single
  * Textile connectivity preview and exits.
  */
-import { createPublicClient, createWalletClient, http, parseAbi } from "viem";
+import { createPublicClient, createWalletClient, http, parseAbi, parseGwei } from "viem";
 import { celo } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import { withAttribution, codeFromRepo } from "@celo/attribution-tags";
@@ -308,18 +308,37 @@ class Agent {
     return out;
   }
 
+  // Mainnet gas (7 Dec 2026): base-fee floor ~200 gwei on forno. viem
+  // defaults are unreliable here, and 250 gwei / 0.1 gwei priority once
+  // left a tx stuck — use an explicit 250 gwei cap + 1 gwei priority, and
+  // a nonce read fresh from `pending` right before each send (forno is
+  // load-balanced; its nodes can disagree about mempool/nonce state).
+  async gasOpts() {
+    const nonce = await this.publicClient.getTransactionCount({ address: this.account.address, blockTag: "pending" });
+    return { maxFeePerGas: parseGwei("250"), maxPriorityFeePerGas: parseGwei("1"), nonce };
+  }
+
   async ensureAllowance(usdtIn) {
     const reactor = await this.publicClient.readContract({ address: this.relayAddress, abi: RELAY_ABI, functionName: "reactor" });
     const [amount, expiration] = await this.publicClient.readContract({
       address: PERMIT2, abi: PERMIT2_ABI, functionName: "allowance",
       args: [this.relayAddress, USDT, reactor],
     });
+    // Mainnet reactor pulls USD₮ via DIRECT ERC20 transferFrom (proven
+    // 7 Dec 2026: swapAndPay reverted TRANSFER_FROM_FAILED while both
+    // Permit2 allowances were max) — the relay's direct USDT allowance
+    // to the reactor must cover the payout too. approveReactor sets both.
+    const direct = await this.publicClient.readContract({
+      address: USDT, abi: parseAbi(["function allowance(address,address) view returns (uint256)"]),
+      functionName: "allowance", args: [this.relayAddress, reactor],
+    });
     const needUntil = BigInt(Math.floor(nowMs() / 1000) + 3600); // cover 1h
-    if (amount >= usdtIn && expiration > needUntil) return reactor;
-    console.log(`[agent] Permit2 allowance short (${amount} < ${usdtIn} or expiring) — calling approveReactor`);
+    if (amount >= usdtIn && expiration > needUntil && direct >= usdtIn) return reactor;
+    console.log(`[agent] allowance short (Permit2 ${amount} / direct ${direct} < ${usdtIn} or expiring) — calling approveReactor`);
     const hash = await this.walletClient.writeContract({
       address: this.relayAddress, abi: RELAY_ABI, functionName: "approveReactor",
       args: [2n ** 160n - 1n, Math.floor(nowMs() / 1000) + APPROVAL_DAYS * 86400],
+      ...(await this.gasOpts()),
     });
     await this.publicClient.waitForTransactionReceipt({ hash });
     console.log(`[agent] approveReactor mined: ${hash}`);
@@ -404,6 +423,7 @@ class Agent {
       const hash = await this.walletClient.writeContract({
         address: this.relayAddress, abi: RELAY_ABI, functionName: "swapAndPay",
         args: [BigInt(p.payoutId), swap.data, minIdrxOut],
+        ...(await this.gasOpts()),
       });
       console.log(`${tag} swapAndPay sent: ${hash}`);
       const receipt = await this.publicClient.waitForTransactionReceipt({ hash });

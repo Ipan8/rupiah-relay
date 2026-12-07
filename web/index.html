@@ -107,7 +107,7 @@ h1 .g{color:var(--green)}
     <div class="logo">RR</div>
     <div class="brand">Rupiah Relay<small>USDT &rarr; IDRX &middot; paying Indonesian freelancers in rupiah</small></div>
     <div class="badges">
-      <span class="pill live">&#9679; LIVE PROOF &mdash; CELO SEPOLIA</span>
+      <span class="pill live">&#9679; LIVE PROOF &mdash; CELO MAINNET</span>
       <span class="pill">Celo Agents Open for Business</span>
     </div>
   </header>
@@ -118,22 +118,22 @@ h1 .g{color:var(--green)}
       <p class="lede">An agent that takes a client&rsquo;s USDT, swaps it to IDRX on Textile FX,
         and pays the freelancer &mdash; keeping a 0.5% fee to fund its own gas.</p>
       <div class="quote">
-        <div class="row"><span class="amt">10 USDT</span><span class="arrow">&rarr;</span><span class="amt"><span class="gold">184,169 IDR</span></span></div>
-        <div class="sub">Live Textile FX quote, 2 Dec 2026 &middot; <b>1 Landoo shirt = Rp&nbsp;150,000 &asymp; $8.14 USDT</b></div>
+        <div class="row"><span class="amt">8.25 USDT</span><span class="arrow">&rarr;</span><span class="amt"><span class="gold">153,247 IDR</span></span></div>
+        <div class="sub">Conversion #1 live, 7 Dec 2026 &middot; <b>Landoo Tie-Dye got Rp&nbsp;152,480.97 for 1 shirt (Rp&nbsp;150,000)</b></div>
       </div>
     </div>
 
     <div class="card">
       <h2>Proof &mdash; the full loop, on-chain</h2>
-      <div class="kv"><span class="k">Relay contract</span><span class="v"><a id="relay" href="https://celo-sepolia.blockscout.com/address/0x7eF98a8914B6b9771B3746065a94c54F29D46610">0x7eF98a&hellip;6610</a></span></div>
-      <div class="kv"><span class="k">Payout tx</span><span class="v"><a href="https://celo-sepolia.blockscout.com/tx/0x19349ae0a7a300e487685824afbf5857ddc1218cc04e81dcc7d8a225c1711fab">swapAndPay &middot; block 42,209,038</a> <span class="ok">Success</span></span></div>
-      <div class="kv"><span class="k">Agent wallet</span><span class="v"><a href="https://celo-sepolia.blockscout.com/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">0xa9cB01&hellip;2453</a></span></div>
-      <div class="kv"><span class="k">ERC-8004</span><span class="v" id="e8004">not yet registered</span></div>
+      <div class="kv"><span class="k">Relay contract</span><span class="v"><a id="relay" href="https://celoscan.io/address/0xc7685766481F7b3F608934f6f807A981Feb583C4">0xc76857&hellip;583C4</a></span></div>
+      <div class="kv"><span class="k">Payout tx</span><span class="v"><a href="https://celoscan.io/tx/0x925fc08f8e4b252735bdd4248add2b90092fb38196ce8c482705dc7a1a9325c5">swapAndPay &middot; block 84,712,742</a> <span class="ok">Success</span></span></div>
+      <div class="kv"><span class="k">Agent wallet</span><span class="v"><a href="https://celoscan.io/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">0xa9cB01&hellip;2453</a></span></div>
+      <div class="kv"><span class="k">ERC-8004</span><span class="v" id="e8004"><a href="https://8004scan.io/agent/10226">agentId 10226</a></span></div>
       <div class="stats">
-        <div class="stat"><div class="n">10 USDT</div><div class="l">in (mock USDT)</div></div>
-        <div class="stat"><div class="n gold">18.28M</div><div class="l">atomic IDRX out</div></div>
+        <div class="stat"><div class="n">8.25 USDT</div><div class="l">in (real USDT)</div></div>
+        <div class="stat"><div class="n gold">15.32M</div><div class="l">atomic IDRX out</div></div>
         <div class="stat"><div class="n">0.5%</div><div class="l">fee funds gas</div></div>
-        <div class="stat"><div class="n green">10 / 10</div><div class="l">checks pass</div></div>
+        <div class="stat"><div class="n green">31 / 31</div><div class="l">QC checks pass</div></div>
       </div>
     </div>
   </section>
@@ -151,13 +151,13 @@ h1 .g{color:var(--green)}
   </section>
 
   <section class="steps">
-    <h2>Five transactions &mdash; one loop (Celo Sepolia, 24 Nov 2026)</h2>
+    <h2>Five transactions &mdash; one loop (Celo mainnet, 7 Dec 2026)</h2>
     <div class="chips" id="txs">
-      <span class="chip"><span class="n">1</span>approve relay USDT <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0xc040810979aa7c58575be12126f9dbfdf9d04e457b236851d723180e145376ff">0xc040&hellip;76ff</a></span></span>
-      <span class="chip"><span class="n">2</span>deposit 10 mock USDT <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0xaf1a250e54da99721cf932997a19dbee5adefc8ad30cc01d214100ba5c5c6911">0xaf1a&hellip;c6911</a></span></span>
-      <span class="chip"><span class="n">3</span>approveReactor <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0x5f69e012780a8d935d22e2e2281a3c4e0a56f832fcb4c316a10248fb2f60e838">0x5f69&hellip;e838</a></span></span>
-      <span class="chip"><span class="n">4</span>swapAndPay payout <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0x19349ae0a7a300e487685824afbf5857ddc1218cc04e81dcc7d8a225c1711fab">0x1934&hellip;1fab</a></span></span>
-      <span class="chip"><span class="n">5</span>withdrawFees <span class="h"><a href="https://celo-sepolia.blockscout.com/tx/0x78ec3fd7495d4e3561938fb06ba059e1bed747d98fbf64a672b3836cec1a8b82">0x78ec&hellip;a8b82</a></span></span>
+      <span class="chip"><span class="n">1</span>approve relay USDT <span class="h"><a href="https://celoscan.io/tx/0x49b6e7f515983882539f5863766f7b64c1aa745d16b1e2644cdc4406486b9136">0x49b6&hellip;b9136</a></span></span>
+      <span class="chip"><span class="n">2</span>deposit 8.25 USDT <span class="h"><a href="https://celoscan.io/tx/0x64e8c49f61d2045bc5a8ee9e8005dc855294ccbaabb80a638c44b24f09467ddf">0x64e8&hellip;467ddf</a></span></span>
+      <span class="chip"><span class="n">3</span>approveReactor <span class="h"><a href="https://celoscan.io/tx/0x51166bf297ca6146855f9d82e64265651a1330ec8bc33b0b71c2cceeace9845d">0x5116&hellip;845d</a></span></span>
+      <span class="chip"><span class="n">4</span>swapAndPay payout 0 <span class="h"><a href="https://celoscan.io/tx/0x925fc08f8e4b252735bdd4248add2b90092fb38196ce8c482705dc7a1a9325c5">0x925f&hellip;25c5</a></span></span>
+      <span class="chip"><span class="n">5</span>withdrawFees <span class="h"><a href="https://celoscan.io/tx/0xe29b1d88d3f2bd7d7efdee442e48dfff8c973146cd370e3bda66e901dbeaa7b6">0xe29b&hellip;aa7b6</a></span></span>
     </div>
   </section>
 
@@ -165,12 +165,12 @@ h1 .g{color:var(--green)}
     <a href="https://github.com/Ipan8/rupiah-relay">github.com/Ipan8/rupiah-relay</a>
     <a href="https://github.com/Ipan8/rupiah-relay/blob/main/agent/sepolia-proof.json">sepolia-proof.json</a>
     <span>Attribution tag <span class="mono">celo_e8a3571fc9bd</span> on every tx</span>
-    <span class="note">DRAFT &mdash; Sepolia proof live &middot; mainnet pending funding &middot; ERC-8004 not yet registered</span>
+    <span class="note">MAINNET &mdash; conversion #1 live 7 Dec 2026 &middot; ERC-8004 agentId 10226 &middot; Sepolia proof in repo</span>
   </footer>
 
 </div>
 <script>
-// Refresh from status.json (same Sepolia data the page already shows hardcoded).
+// Refresh from status.json (mainnet data the page already shows hardcoded).
 fetch("status.json").then(r => r.json()).then(s => {
   if (s.relay) document.getElementById("relay").textContent = s.relay.slice(0, 8) + "…" + s.relay.slice(-4);
   if (s.erc8004) document.getElementById("e8004").textContent = s.erc8004;

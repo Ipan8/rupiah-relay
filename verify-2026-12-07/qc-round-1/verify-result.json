@@ -1,0 +1,165 @@
+{
+  "round": 1,
+  "at": "2026-12-07T03:19:34.087Z",
+  "checks": [
+    {
+      "name": "deploy v2 receipt success",
+      "ok": true,
+      "detail": "tx 0xaea3998d6598fdce638653833ae89486d59bd2161d0c08c91d5c2f2c72d07253 block 84712664 gasUsed 2449787"
+    },
+    {
+      "name": "deploy v2 contract address",
+      "ok": true,
+      "detail": "code present, 10832 bytes expected"
+    },
+    {
+      "name": "relay v2 usdt",
+      "ok": true,
+      "detail": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e"
+    },
+    {
+      "name": "relay v2 idrx",
+      "ok": true,
+      "detail": "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22"
+    },
+    {
+      "name": "relay v2 reactor",
+      "ok": true,
+      "detail": "0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3"
+    },
+    {
+      "name": "relay v2 permit2",
+      "ok": true,
+      "detail": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+    },
+    {
+      "name": "relay v2 owner is agent",
+      "ok": true,
+      "detail": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453"
+    },
+    {
+      "name": "relay v2 not paused",
+      "ok": true,
+      "detail": "paused=false"
+    },
+    {
+      "name": "deposit approve receipt success",
+      "ok": true,
+      "detail": "tx 0x49b6e7f515983882539f5863766f7b64c1aa745d16b1e2644cdc4406486b9136 block 84712709 gasUsed 53399"
+    },
+    {
+      "name": "deposit receipt success",
+      "ok": true,
+      "detail": "tx 0x64e8c49f61d2045bc5a8ee9e8005dc855294ccbaabb80a638c44b24f09467ddf block 84712711 gasUsed 170623"
+    },
+    {
+      "name": "payout 0 recipient",
+      "ok": true,
+      "detail": "0xF362843F6d41B5C05eFC951a44ebD31590907704"
+    },
+    {
+      "name": "payout 0 depositor is agent",
+      "ok": true,
+      "detail": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453"
+    },
+    {
+      "name": "payout 0 usdtIn 8.25",
+      "ok": true,
+      "detail": "8.25 USDT"
+    },
+    {
+      "name": "payout 0 done",
+      "ok": true,
+      "detail": "done=true"
+    },
+    {
+      "name": "payout 0 not refunded",
+      "ok": true,
+      "detail": "refunded=false"
+    },
+    {
+      "name": "payout 0 idrxOut 15324720",
+      "ok": true,
+      "detail": "153247.2 IDR atomic=15324720"
+    },
+    {
+      "name": "approveReactor v2 receipt success",
+      "ok": true,
+      "detail": "tx 0x51166bf297ca6146855f9d82e64265651a1330ec8bc33b0b71c2cceeace9845d block 84712740 gasUsed 118843"
+    },
+    {
+      "name": "direct USDT allowance relay->reactor covers a payout (>= 8.25M; max minus the 8.25M spent by the swap)",
+      "ok": true,
+      "detail": "115792089237316195423570985008687907853269984665640564039457584007913121389935"
+    },
+    {
+      "name": "Permit2 allowance relay->reactor is max",
+      "ok": true,
+      "detail": "max uint160, exp 1797218294"
+    },
+    {
+      "name": "swapAndPay receipt success",
+      "ok": true,
+      "detail": "tx 0x925fc08f8e4b252735bdd4248add2b90092fb38196ce8c482705dc7a1a9325c5 block 84712742 gasUsed 415572"
+    },
+    {
+      "name": "feesAccrued 76623 (0.5% of 15324720)",
+      "ok": true,
+      "detail": "76623 atomic IDRX"
+    },
+    {
+      "name": "recipient IDRX balance 15248097 (= 15324720 - 76623)",
+      "ok": true,
+      "detail": "152480.97 IDR"
+    },
+    {
+      "name": "recipient received >= Rp 150,000 shirt price",
+      "ok": true,
+      "detail": "152480.97 IDR vs 150000.00 needed"
+    },
+    {
+      "name": "relay IDRX balance is exactly the fee 76623",
+      "ok": true,
+      "detail": "76623"
+    },
+    {
+      "name": "relay USDT balance 0 (all 8.25 swapped)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "refund v1 payout 0 receipt success",
+      "ok": true,
+      "detail": "tx 0xb6ec6f66a30a58318a6f96f1ff27b6483df8b7681932ae3ff62708ec5f0b17ed block 84712617 gasUsed 76365"
+    },
+    {
+      "name": "v1 payout 0 refunded",
+      "ok": true,
+      "detail": "done+refunded"
+    },
+    {
+      "name": "v1 relay USDT balance 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "agent USDT leftover 2.243244",
+      "ok": true,
+      "detail": "2.243244"
+    },
+    {
+      "name": "agent CELO > 0.5 (buffer for withdrawFees + future)",
+      "ok": true,
+      "detail": "0.84977299933861965 CELO"
+    },
+    {
+      "name": "status.json completed payout 0 with swap tx",
+      "ok": true,
+      "detail": "idrxOut 15324720 fee 76623 rfq rfq_qYlmrCkND_k0u7FB"
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "passed": 31,
+  "total": 31
+}

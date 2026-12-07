@@ -125,13 +125,22 @@ contract RupiahRelay is Ownable, ReentrancyGuard, Pausable, IERC1271 {
     // Agent flow
     // ------------------------------------------------------------------
 
-    /// @notice Allow the Textile reactor to pull USD₮ via Permit2.
-    /// @dev Two hops: (1) relay approves Permit2 to move its USD₮;
-    ///      (2) Permit2 records the reactor allowance. Call again to top up
-    ///      or extend — the agent checks allowance before each payout.
+    /// @notice Allow the Textile reactor to pull USD₮.
+    /// @dev Three hops: (1) relay approves Permit2 to move its USD₮;
+    ///      (2) Permit2 records the reactor allowance; (3) relay approves
+    ///      the reactor DIRECTLY on USD₮. Hop (3) is required on mainnet:
+    ///      the mainnet reactor (0xa9AA…) pulls USD₮ via a plain ERC20
+    ///      transferFrom — proven 7 Dec 2026 when swapAndPay reverted with
+    ///      TRANSFER_FROM_FAILED while both Permit2 allowances were max.
+    ///      Textile's own firm quote returns this exact approval first:
+    ///      USDT.approve(reactor, sellAmount). The Sepolia mock reactor
+    ///      used the Permit2 path only, which is why this was not caught
+    ///      in the Sepolia test. Call again to top up or extend — the agent
+    ///      checks both allowances before each payout.
     function approveReactor(uint160 amount, uint48 expiration) external nonReentrant onlyOwner {
         emit ReactorApproved(reactor, amount, expiration);
         usdt.forceApprove(permit2, type(uint256).max);
+        usdt.forceApprove(reactor, type(uint256).max);
         IPermit2(permit2).approve(address(usdt), reactor, amount, expiration);
     }
 
@@ -140,10 +149,12 @@ contract RupiahRelay is Ownable, ReentrancyGuard, Pausable, IERC1271 {
     ///         IDRX to the recipient minus the 0.5% fee.
     /// @dev swapCalldata is the exact swap tx data the RFQ API returns
     ///      (target = reactor). The reactor pulls USD₮ from this contract
-    ///      through Permit2 — call approveReactor() first if allowance is
-    ///      short. The payout is marked done BEFORE the external call, but
-    ///      any revert (reactor failure, slippage, transfer failure) rolls
-    ///      the whole tx back, so a failed swap never burns a payout.
+    ///      via a direct ERC20 transferFrom (mainnet) — call approveReactor()
+    ///      first if allowance is short; the Permit2 allowance is set in
+    ///      the same call for reactors that pull that way. The payout is
+    ///      marked done BEFORE the external call, but any revert (reactor
+    ///      failure, slippage, transfer failure) rolls the whole tx back,
+    ///      so a failed swap never burns a payout.
     function swapAndPay(uint256 payoutId, bytes calldata swapCalldata, uint256 minIdrxOut)
         external
         nonReentrant
